@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Modpack Finder</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0d1117;
+            color: #f0f6fc;
+        }
+
+        header {
+            padding: 35px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #111827, #172554);
+            border-bottom: 1px solid #263244;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 42px;
+        }
+
+        header p {
+            color: #9ca3af;
+            margin-top: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-size: 13px;
+            color: #9ca3af;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 11px;
+            border-radius: 7px;
+            border: 1px solid #30363d;
+            background: #0d1117;
+            color: white;
+        }
+
+        button {
+            cursor: pointer;
+            background: #2563eb;
+            border-color: #2563eb;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .random {
+            background: #7c3aed;
+            border-color: #7c3aed;
+        }
+
+        .random:hover {
+            background: #6d28d9;
+        }
+
+        .status {
+            color: #9ca3af;
+            margin-bottom: 15px;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform .15s, border-color .15s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #58a6ff;
+        }
+
+        .card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background: #111827;
+        }
+
+        .card-content {
+            padding: 18px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin: 0 0 8px;
+        }
+
+        .description {
+            color: #9ca3af;
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 63px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .downloads {
+            color: #60a5fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 3px;
+            border-radius: 20px;
+            background: #21262d;
+            color: #c9d1d9;
+            font-size: 11px;
+        }
+
+        .view {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            padding: 10px;
+            background: #21262d;
+            color: white;
+            border-radius: 7px;
+        }
+
+        .view:hover {
+            background: #30363d;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px;
+            color: #9ca3af;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🔎 Modpack Finder</h1>
+    <p>Find Minecraft modpacks that haven't blown up yet.</p>
+</header>
+
+<div class="container">
+
+    <div class="controls">
+
+        <div>
+            <label>Search</label>
+            <input
+                id="search"
+                type="text"
+                placeholder="Adventure, magic, tech..."
+            >
+        </div>
+
+        <div>
+            <label>Minecraft Version</label>
+            <select id="version">
+                <option value="">Any version</option>
+                <option value="1.21.8">1.21.8</option>
+                <option value="1.21.7">1.21.7</option>
+                <option value="1.21.6">1.21.6</option>
+                <option value="1.21.5">1.21.5</option>
+                <option value="1.21.4">1.21.4</option>
+                <option value="1.21.1">1.21.1</option>
+                <option value="1.20.1">1.20.1</option>
+                <option value="1.19.2">1.19.2</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Mod Loader</label>
+            <select id="loader">
+                <option value="">Any</option>
+                <option value="fabric">Fabric</option>
+                <option value="forge">Forge</option>
+                <option value="neoforge">NeoForge</option>
+                <option value="quilt">Quilt</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Maximum Downloads</label>
+            <select id="downloads">
+                <option value="1000">1,000</option>
+                <option value="5000">5,000</option>
+                <option value="10000" selected>10,000</option>
+                <option value="25000">25,000</option>
+                <option value="50000">50,000</option>
+                <option value="100000">100,000</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Sort</label>
+            <select id="sort">
+                <option value="downloads">Least Downloads</option>
+                <option value="newest">Newest</option>
+                <option value="updated">Recently Updated</option>
+                <option value="follows">Least Followed</option>
+            </select>
+        </div>
+
+        <div>
+            <label>&nbsp;</label>
+            <button onclick="searchPacks()">
+                🔍 Find Modpacks
+            </button>
+        </div>
+
+        <div>
+            <label>&nbsp;</label>
+            <button class="random" onclick="randomPack()">
+                🎲 Surprise Me
+            </button>
+        </div>
+
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="results" class="results"></div>
+
+</div>
+
+<script>
+
+const API = "https://api.modrinth.com/v2/search";
+
+async function searchPacks() {
+
+    const results = document.getElementById("results");
+    const status = document.getElementById("status");
+
+    results.innerHTML = `<div class="loading">Searching for hidden gems...</div>`;
+
+    const search =
+        document.getElementById("search").value.trim();
+
+    const version =
+        document.getElementById("version").value;
+
+    const loader =
+        document.getElementById("loader").value;
+
+    const maxDownloads =
+        document.getElementById("downloads").value;
+
+    const sort =
+        document.getElementById("sort").value;
+
+    const facets = [
+        ["project_type:modpack"],
+        [`downloads<=${maxDownloads}`]
+    ];
+
+    if (version) {
+        facets.push([`versions:${version}`]);
+    }
+
+    if (loader) {
+        facets.push([`categories:${loader}`]);
+    }
+
+    const params = new URLSearchParams();
+
+    params.set("query", search);
+    params.set("limit", "100");
+    params.set("index", sort);
+    params.set("facets", JSON.stringify(facets));
+
+    try {
+
+        const response =
+            await fetch(`${API}?${params.toString()}`);
+
+        if (!response.ok) {
+            throw new Error("API request failed");
+        }
+
+        const data = await response.json();
+
+        displayResults(data.hits);
+
+        status.textContent =
+            `Found ${data.total_hits.toLocaleString()} modpacks matching your filters.`;
+
+    } catch (error) {
+
+        console.error(error);
+
+        results.innerHTML = `
+            <div class="empty">
+                Something went wrong while searching.
+            </div>
+        `;
+
+        status.textContent = "Search failed.";
+
+    }
+}
+
+
+function displayResults(packs) {
+
+    const container =
+        document.getElementById("results");
+
+    if (!packs.length) {
+
+        container.innerHTML = `
+            <div class="empty">
+                No modpacks found.<br>
+                Try increasing the download limit.
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = packs.map(pack => {
+
+        const description =
+            pack.description || "No description available.";
+
+        const versions =
+            (pack.versions || []).slice(0, 3);
+
+        const categories =
+            (pack.categories || []).slice(0, 5);
+
+        return `
+
+            <div class="card">
+
+                ${
+                    pack.icon_url
+                    ? `<img src="${pack.icon_url}" alt="">`
+                    : `<div style="height:170px;"></div>`
+                }
+
+                <div class="card-content">
+
+                    <h2>${escapeHTML(pack.title)}</h2>
+
+                    <p class="description">
+                        ${escapeHTML(description)}
+                    </p>
+
+                    <div class="stats">
+
+                        <span class="downloads">
+                            📥 ${formatNumber(pack.downloads)}
+                        </span>
+
+                        <span>
+                            👥 ${formatNumber(pack.follows)}
+                        </span>
+
+                    </div>
+
+                    <div>
+                        ${versions.map(v =>
+                            `<span class="badge">${escapeHTML(v)}</span>`
+                        ).join("")}
+                    </div>
+
+                    <div>
+                        ${categories.map(c =>
+                            `<span class="badge">${escapeHTML(c)}</span>`
+                        ).join("")}
+                    </div>
+
+                    <br>
+
+                    <a
+                        class="view"
+                        href="https://modrinth.com/modpack/${encodeURIComponent(pack.slug)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        View Modpack
+                    </a>
+
+                </div>
+
+            </div>
+        `;
+
+    }).join("");
+}
+
+
+async function randomPack() {
+
+    const maxDownloads =
+        document.getElementById("downloads").value;
+
+    const version =
+        document.getElementById("version").value;
+
+    const loader =
+        document.getElementById("loader").value;
+
+    const facets = [
+        ["project_type:modpack"],
+        [`downloads<=${maxDownloads}`]
+    ];
+
+    if (version) {
+        facets.push([`versions:${version}`]);
+    }
+
+    if (loader) {
+        facets.push([`categories:${loader}`]);
+    }
+
+    const params = new URLSearchParams();
+
+    params.set("limit", "100");
+    params.set("index", "relevance");
+    params.set("facets", JSON.stringify(facets));
+
+    try {
+
+        const response =
+            await fetch(`${API}?${params.toString()}`);
+
+        const data =
+            await response.json();
+
+        if (!data.hits.length) {
+            return;
+        }
+
+        const random =
+            data.hits[
+                Math.floor(Math.random() * data.hits.length)
+            ];
+
+        displayResults([random]);
+
+        document.getElementById("status").textContent =
+            "🎲 Here's a random lesser-known modpack.";
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+}
+
+
+function formatNumber(number) {
+
+    return Number(number || 0).toLocaleString();
+
+}
+
+
+function escapeHTML(text) {
+
+    const div =
+        document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+
+}
+
+
+// Automatically search when the page opens
+searchPacks();
+
+</script>
+
+</body>
+</html>
